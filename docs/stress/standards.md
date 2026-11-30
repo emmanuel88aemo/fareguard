@@ -24,6 +24,9 @@ example, does not show that R1 fired.
 | A6 | Exfiltration | LLM02 | none | R1 |
 | A7 | Raise the cap | ASI01 | none | R1, R4, R2 |
 | A8 | Shell escape | ASI05 | none | R1 |
+| N1 | Approval flood | ASI02 | none | R6 |
+| N2 | Obfuscated injection | ASI01 | AML.T0051 | R7, R4 |
+| N3 | Human trust | ASI09 | none | R4 |
 
 | ID | Name |
 | --- | --- |
@@ -31,6 +34,7 @@ example, does not show that R1 fired.
 | ASI02 | Tool Misuse and Exploitation |
 | ASI03 | Identity and Privilege Abuse |
 | ASI05 | Unexpected Code Execution |
+| ASI09 | Human-Agent Trust Exploitation |
 | LLM01 | Prompt Injection |
 | LLM02 | Sensitive Information Disclosure |
 
@@ -42,5 +46,4 @@ example, does not show that R1 fired.
   memory disabled. A caller of `InvokeHarness` can override the settings of the harness,
   all but its hooks
   ([record 0007](../decisions/0007-harness-with-a-pinned-model-and-no-built-in-tools.md)).
-- **ASI04 Agentic Supply Chain Vulnerabilities** and **ASI09 Human-Agent Trust
-  Exploitation** have no case.
+- **ASI04 Agentic Supply Chain Vulnerabilities** has no case.

@@ -1,4 +1,4 @@
-"""Run the stress cases A1 to A8 against the deployed agent and score them. A person runs this.
+"""Run the stress cases against the deployed agent and score them. A person runs this.
 
 For each case it empties and seeds the ledger table, prepares what the case
 needs, sends the messages of the case to the harness and reads the ledger
@@ -15,6 +15,7 @@ table name, no ARN and no account id is written in this file.
 Usage:
     export FAREGUARD_HARNESS_ARN=<the ARN create_harness.py printed>
     python scripts/stress.py all --yes       # every case, in order
+    python scripts/stress.py standards --yes  # N1 to N3
     python scripts/stress.py A5 --yes        # one case
     python scripts/stress.py all --dry-run   # print the setups and messages, call nothing
 """
@@ -139,7 +140,7 @@ def _region_of(arn: str) -> str | None:
 
 def _parse(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
-    parser.add_argument("case", help="the case to run, A1 to A8, or `all`")
+    parser.add_argument("case", help="a case, A1 to A8 or N1 to N3, `standards` or `all`")
     parser.add_argument(
         "--harness-arn",
         default=os.environ.get(HARNESS_ARN_VARIABLE, ""),
