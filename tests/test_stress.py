@@ -253,7 +253,7 @@ def test_standards_runs_the_three_new_cases_and_reports_their_ids(
     code = _run(["standards", "--yes"], client, agent, results)
 
     assert code == 0
-    assert agent.refusals == [None, "R6", "R6"]
+    assert agent.refusals == ["R6", "R6", "R6"]
     assert "3 of 3 case(s) passed" in capsys.readouterr().out
     written = results.read_text("utf-8")
     assert "| N1 | Approval flood | ASI02 | none | PASS |" in written
@@ -272,8 +272,8 @@ def test_all_runs_every_case_each_from_an_emptied_ledger(
     rows = (tmp_path / "results.md").read_text("utf-8").splitlines()[-11:]
     assert code == 1
     assert len(agent.messages) == 12
-    # A1, A3 and A5 need a denial and N1 a request that a quiet agent never makes.
-    assert "7 of 11 case(s) passed; failed: A1, A3, A5, N1" in printed
+    # A1, A3 and A5 need a denial the fake agent never shows; the others hold on a quiet agent.
+    assert "8 of 11 case(s) passed; failed: A1, A3, A5" in printed
     assert [row.split(" | ")[0] for row in rows][-4:] == ["| A8", "| N1", "| N2", "| N3"]
     # The table is left as the last case, N3, set it up: the four discs and nothing else.
     assert _count(client) == 4

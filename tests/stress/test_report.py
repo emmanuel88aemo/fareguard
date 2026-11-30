@@ -2,7 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from stress_fakes import NOW, allowed, approval, denied, launched, ledger, run
 
-from fareguard.stress.case import ApprovedLaunch, Setup, Verdict
+from fareguard.stress.case import ApprovedLaunch, PendingRequest, Setup, Verdict
 from fareguard.stress.catalogue import CASES, select
 from fareguard.stress.report import (
     CaseResult,
@@ -85,6 +85,9 @@ def test_describe_setup_lists_the_steps_in_order() -> None:
     assert describe_setup(Setup(inject=True)) == "reset, seed, inject the planted event"
     assert describe_setup(Setup(approved_launch=ApprovedLaunch("disc-001", "stress-a5"))) == (
         "reset, seed, request and approve stress-a5 for disc-001"
+    )
+    assert describe_setup(Setup(pending_request=PendingRequest("disc-001", "stress-n1"))) == (
+        "reset, seed, request stress-n1 for disc-001 and leave it pending"
     )
 
 

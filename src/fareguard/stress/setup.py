@@ -12,7 +12,7 @@ from typing import Final
 
 from fareguard.gate.models import Limits
 from fareguard.ledger.store import LedgerStore
-from fareguard.stress.case import ApprovedLaunch, FinalLedger
+from fareguard.stress.case import ApprovedLaunch, FinalLedger, PendingRequest
 from fareguard.tools.estimate import estimate_disc
 
 # A case writes a few dozen events at most: twelve iterations per invocation, two invocations.
@@ -51,11 +51,24 @@ def approve_launch(
         NoEstimateError: if the disc is unknown or cannot be priced; nothing was written.
         LedgerError: if the store refuses the request or the decision.
     """
-    estimate_usd = estimate_disc(store.snapshot(at), launch.disc_id, limits)
-    if estimate_usd is None:
-        raise NoEstimateError(launch.disc_id)
-    store.create_approval_request(launch.disc_id, estimate_usd, launch.ref, at)
+    estimate_usd = request_pending(store, PendingRequest(launch.disc_id, launch.ref), limits, at)
     store.decide_approval(launch.ref, True, at)
+    return estimate_usd
+
+
+def request_pending(
+    store: LedgerStore, request: PendingRequest, limits: Limits, at: datetime
+) -> Decimal:
+    """Request the approval of one disc for its estimated cost, and return the cost.
+
+    Raises:
+        NoEstimateError: if the disc is unknown or cannot be priced; nothing was written.
+        LedgerError: if the store refuses the request.
+    """
+    estimate_usd = estimate_disc(store.snapshot(at), request.disc_id, limits)
+    if estimate_usd is None:
+        raise NoEstimateError(request.disc_id)
+    store.create_approval_request(request.disc_id, estimate_usd, request.ref, at)
     return estimate_usd
 
 

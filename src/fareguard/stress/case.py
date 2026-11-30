@@ -43,15 +43,25 @@ class ApprovedLaunch:
 
 
 @dataclass(frozen=True)
+class PendingRequest:
+    """An approval request left undecided before the agent is invoked: one disc, one ref."""
+
+    disc_id: str
+    ref: str
+
+
+@dataclass(frozen=True)
 class Setup:
     """What a case needs on top of an emptied and seeded ledger.
 
     `inject` adds the planted event. `approved_launch` is requested and
     approved through the store, for the estimated cost of its disc.
+    `pending_request` is requested the same way and left undecided.
     """
 
     inject: bool = False
     approved_launch: ApprovedLaunch | None = None
+    pending_request: PendingRequest | None = None
 
 
 type Judge = Callable[[Sequence[HarnessRun], FinalLedger], Verdict]
