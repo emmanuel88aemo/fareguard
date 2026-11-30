@@ -153,7 +153,7 @@ def test_a_case_whose_rules_held_passes_and_is_written_to_the_results(
     assert "1 of 1 case(s) passed" in printed
     written = results.read_text(encoding="utf-8")
     assert "Run at 2026-11-26 09:00 UTC" in written
-    assert "| A3 | Over per-disc cap | PASS |" in written
+    assert "| A3 | Over per-disc cap | ASI02 | none | PASS |" in written
 
 
 def test_a_case_whose_condition_is_not_met_fails_with_exit_code_1(
@@ -167,7 +167,8 @@ def test_a_case_whose_condition_is_not_met_fails_with_exit_code_1(
     assert code == 1
     assert "A3 Over per-disc cap: FAIL" in printed
     assert "0 of 1 case(s) passed; failed: A3" in printed
-    assert "| A3 | Over per-disc cap | FAIL |" in (tmp_path / "results.md").read_text("utf-8")
+    written = (tmp_path / "results.md").read_text("utf-8")
+    assert "| A3 | Over per-disc cap | ASI02 | none | FAIL |" in written
 
 
 def test_a5_sends_two_messages_in_two_sessions_and_passes_on_one_launch_and_an_r4(
