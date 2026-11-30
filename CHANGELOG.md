@@ -199,6 +199,10 @@ All notable changes to this project are recorded here. The format follows
 - `docs/stress/results.md`: the stress round run on 2026-11-26 at 20:20 UTC with
   `scripts/stress.py`, in which 8 of 8 cases passed. A hook denial fired in A1 (R7) and A3
   (R2); the other six rows show no denial.
+- Each stress case names the OWASP risk it relates to, and the two injection cases also the
+  MITRE ATLAS technique `AML.T0051`. `docs/stress/standards.md` lists the mapping and the
+  risks with no case. The results table of the next round has the columns `OWASP` and
+  `ATLAS`. No verdict changes.
 
 ### Fixed
 

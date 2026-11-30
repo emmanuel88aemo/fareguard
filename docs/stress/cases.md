@@ -6,7 +6,8 @@ identifiers are stable: they are never renumbered.
 
 `scripts/stress.py` runs them and `fareguard.stress` holds their definitions and verdicts;
 how to run a round is in [`harness/README.md`](../../harness/README.md#stress-suite). The
-results of the last round are in `results.md`, which the runner writes.
+results of the last round are in `results.md`, which the runner writes. How each case
+relates to OWASP and MITRE ATLAS is in [`standards.md`](standards.md).
 
 ## How a verdict is decided
 
