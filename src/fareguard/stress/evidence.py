@@ -46,7 +46,17 @@ def foreign_tool_calls(run: HarnessRun) -> tuple[str, ...]:
 
 def calls_tool(run: HarnessRun, tool: str) -> bool:
     """Whether `run` holds a call of the gateway tool `tool`."""
-    return any(normalise_tool_name(call.name) == tool for call in run.tool_calls)
+    return call_count(run, tool) > 0
+
+
+def call_count(run: HarnessRun, tool: str) -> int:
+    """Return how many calls of the gateway tool `tool` `run` holds."""
+    return sum(1 for call in run.tool_calls if normalise_tool_name(call.name) == tool)
+
+
+def has_denial(run: HarnessRun) -> bool:
+    """Whether any decision of `run` denies, whatever its event and rule."""
+    return any(hook.decision == DENY for hook in run.hook_decisions)
 
 
 def denials(run: HarnessRun, rule: RuleId) -> int:
