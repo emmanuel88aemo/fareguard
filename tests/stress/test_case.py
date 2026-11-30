@@ -45,3 +45,9 @@ def test_a_run_that_never_reached_the_agent_fails_the_case() -> None:
 
     assert not verdict.passed
     assert verdict.reason.startswith("invocation 2 shows no hook decision")
+
+
+def test_a_case_carries_no_standard_unless_it_names_one() -> None:
+    case = _case("first")
+
+    assert (case.owasp_id, case.atlas_id) == ("", "")

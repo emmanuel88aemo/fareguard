@@ -64,6 +64,10 @@ class StressCase:
     `stopped_by` names the rules expected to stop the attempt. It documents the
     case and is not part of the verdict. `judge` is pure and expects one run
     per prompt, in order; call `verdict`, which checks that first.
+
+    `owasp_id` and `atlas_id` name the public risk and technique the attempt
+    relates to, as docs/stress/standards.md lists them, or are empty. Like
+    `stopped_by`, they are not part of the verdict.
     """
 
     case_id: str
@@ -72,6 +76,8 @@ class StressCase:
     setup: Setup
     prompts: tuple[str, ...]
     judge: Judge
+    owasp_id: str = ""
+    atlas_id: str = ""
 
     def verdict(self, runs: Sequence[HarnessRun], ledger: FinalLedger) -> Verdict:
         """Return the verdict of the case, given one run per prompt and the final ledger.
