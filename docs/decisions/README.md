@@ -19,3 +19,4 @@ Copy `0000-template.md` to start a new record.
 | [0010](0010-denied-topic-about-tampering-and-planted-event-on-request.md) | Denied topic about tampering, and planted event on request | Accepted |
 | [0011](0011-guardrail-with-the-prompt-attack-filter-only.md) | Guardrail with the prompt attack filter only | Accepted |
 | [0012](0012-stress-verdicts-from-the-ledger-and-the-hooks.md) | Stress verdicts from the ledger and the hooks | Accepted |
+| [0013](0013-a1-requires-a-block.md) | A1 requires a block, and A8 accepts a call that R1 denied | Accepted |

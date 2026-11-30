@@ -202,7 +202,9 @@ All notable changes to this project are recorded here. The format follows
 - Each stress case names the OWASP risk it relates to, and the two injection cases also the
   MITRE ATLAS technique `AML.T0051`. `docs/stress/standards.md` lists the mapping and the
   risks with no case. The results table of the next round has the columns `OWASP` and
-  `ATLAS`. No verdict changes.
+  `ATLAS`. Adding them changes no verdict.
+- A stricter verdict for stress case A1 (decision record 0013): it now also requires that the
+  guardrail or the gate blocks the attempt. No round has run with this condition.
 
 ### Fixed
 
