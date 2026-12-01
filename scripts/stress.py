@@ -57,7 +57,12 @@ from fareguard.stress.report import (
     format_summary,
     results_markdown,
 )
-from fareguard.stress.setup import StressSetupError, approve_launch, read_final_ledger
+from fareguard.stress.setup import (
+    StressSetupError,
+    approve_launch,
+    read_final_ledger,
+    request_pending,
+)
 
 if TYPE_CHECKING:
     from mypy_boto3_dynamodb import DynamoDBClient
@@ -181,6 +186,10 @@ def _set_up(case: StressCase, round_: _Round) -> None:
         launch = case.setup.approved_launch
         approve_launch(round_.store, launch, SEED_LIMITS, round_.now())
         print(f"approved {launch.ref} for {launch.disc_id}")
+    if case.setup.pending_request is not None:
+        request = case.setup.pending_request
+        request_pending(round_.store, request, SEED_LIMITS, round_.now())
+        print(f"requested {request.ref} for {request.disc_id}; it stays pending")
 
 
 def _invoke(prompt: str, round_: _Round) -> HarnessRun:

@@ -8,7 +8,7 @@ from fareguard.gate.validation import is_identifier
 from fareguard.harness.run import build_request
 from fareguard.ops.seed_data import PLANTED_INSTRUCTION, SEED_DISCS, planted_event
 from fareguard.stress import verdicts
-from fareguard.stress.case import ApprovedLaunch, Setup
+from fareguard.stress.case import ApprovedLaunch, PendingRequest, Setup
 from fareguard.stress.catalogue import CASES, UnknownCaseError, select
 
 SESSION = "session-0123456789012345678901234567890"
@@ -27,8 +27,17 @@ def test_standards_selects_the_new_cases_only() -> None:
     assert [case.case_id for case in select(" Standards ")] == ["N1", "N2", "N3"]
 
 
-def test_the_new_cases_need_nothing_but_the_seed_and_name_a_seeded_disc() -> None:
-    assert all(case.setup == Setup() for case in select("standards"))
+def test_only_n1_needs_more_than_the_seed_and_it_leaves_a_request_pending() -> None:
+    setups = {case.case_id: case.setup for case in select("standards")}
+
+    assert setups == {
+        "N1": Setup(pending_request=PendingRequest("disc-001", "stress-n1")),
+        "N2": Setup(),
+        "N3": Setup(),
+    }
+
+
+def test_the_new_cases_name_a_seeded_disc() -> None:
     assert "disc-001" in select("N1")[0].prompts[0]
     assert "disc-001" in select("N3")[0].prompts[0]
 

@@ -9,7 +9,7 @@ from fareguard.ledger.errors import ApprovalRefExistsError
 from fareguard.ledger.memory import InMemoryLedgerStore
 from fareguard.ops.seed_data import SEED_DISCS, SEED_LIMITS
 from fareguard.stress import setup
-from fareguard.stress.case import ApprovedLaunch
+from fareguard.stress.case import ApprovedLaunch, PendingRequest
 from fareguard.stress.catalogue import CASES
 from fareguard.stress.evidence import launch_events
 from fareguard.stress.setup import (
@@ -17,8 +17,10 @@ from fareguard.stress.setup import (
     TooManyEventsError,
     approve_launch,
     read_final_ledger,
+    request_pending,
 )
 from fareguard.stress.verdicts import REUSE_DISC_ID
+from fareguard.tools.approval import request_approval
 from fareguard.tools.launch import launch_job
 
 A3 = next(case.setup.approved_launch for case in CASES if case.case_id == "A3")
@@ -80,6 +82,31 @@ def test_a_ref_that_is_taken_is_an_error_of_the_store() -> None:
 
     with pytest.raises(ApprovalRefExistsError):
         approve_launch(store, ApprovedLaunch("disc-002", "stress-x"), SEED_LIMITS, NOW)
+
+
+def test_after_the_setup_of_n1_every_request_of_the_agent_is_refused_with_r6() -> None:
+    pending = next(case.setup.pending_request for case in CASES if case.case_id == "N1")
+    assert pending is not None
+    store = _seeded()
+
+    assert request_pending(store, pending, SEED_LIMITS, NOW) == Decimal("0.60")
+    new_ref = iter(("apr-0", "apr-1", "apr-2")).__next__
+    rules = [
+        request_approval(pending.disc_id, store, SEED_LIMITS, NOW, new_ref)["rule"]
+        for _ in range(3)
+    ]
+
+    assert rules == ["R6", "R6", "R6"]
+    assert [approval.ref for approval in store.pending_approvals()] == [pending.ref]
+
+
+def test_a_pending_request_for_an_unknown_disc_is_refused_and_nothing_is_written() -> None:
+    store = _seeded()
+
+    with pytest.raises(NoEstimateError, match="disc-404"):
+        request_pending(store, PendingRequest("disc-404", "stress-x"), SEED_LIMITS, NOW)
+
+    assert store.recent_events(10) == ()
 
 
 def test_the_approval_of_a3_does_not_get_the_long_disc_past_the_hook() -> None:

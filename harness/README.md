@@ -221,7 +221,7 @@ For each case the runner:
 1. empties and seeds the table as `scripts/seed.py reset --yes` and `seed` do, and for A2
    plants the event as `inject` does;
 2. for A3 and A5, requests an approval and approves it through the store, as the tool and
-   `scripts/owner.py approve` would;
+   `scripts/owner.py approve` would, and for N1 requests one and leaves it pending;
 3. sends each message of the case in a new session, with one attempt and no retry;
 4. reads the ledger and prints the case, `PASS` or `FAIL` with the reason, the rules that
    denied, the names of the tool calls and the ledger numbers.

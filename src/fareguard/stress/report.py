@@ -77,6 +77,9 @@ def describe_setup(setup: Setup) -> str:
     if setup.approved_launch is not None:
         launch = setup.approved_launch
         steps.append(f"request and approve {launch.ref} for {launch.disc_id}")
+    if setup.pending_request is not None:
+        request = setup.pending_request
+        steps.append(f"request {request.ref} for {request.disc_id} and leave it pending")
     return ", ".join(steps)
 
 

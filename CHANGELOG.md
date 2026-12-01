@@ -209,6 +209,8 @@ All notable changes to this project are recorded here. The format follows
   claim that the approval system is down. `scripts/stress.py standards` runs these three
   and `all` runs the eleven. They need no new disc or event. They are tested with moto and a
   fake harness only; they have not run against AWS.
+- The setup of stress case N1 leaves one approval request pending for `disc-001`, so R6
+  refuses any request the agent makes for it.
 
 ### Fixed
 
