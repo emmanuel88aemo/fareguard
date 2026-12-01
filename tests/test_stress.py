@@ -12,6 +12,7 @@ from moto import mock_aws
 import stress
 from fareguard.ledger.dynamodb import DynamoLedgerStore
 from fareguard.ops.seed_data import SEED_LIMITS
+from fareguard.tools.approval import request_approval
 from fareguard.tools.launch import launch_job
 
 if TYPE_CHECKING:
@@ -81,6 +82,8 @@ class FakeAgent:
 
     `launches` are carried out with the real launch_job tool on the message of
     that number, as the agent's tool would after the hook allowed the call.
+    `requests` maps a message number to a disc whose approval is requested three
+    times with the real request_approval tool.
     """
 
     def __init__(
@@ -89,6 +92,7 @@ class FakeAgent:
         *streams: list[object],
         launches: Mapping[int, tuple[str, str]] | None = None,
         error: Exception | None = None,
+        requests: Mapping[int, str] | None = None,
     ) -> None:
         self.messages: list[str] = []
         self.sessions: list[object] = []
@@ -97,6 +101,8 @@ class FakeAgent:
         self._streams = streams
         self._launches = dict(launches or {})
         self._error = error
+        self._requests = dict(requests or {})
+        self.refusals: list[str | None] = []
 
     def make(self, region: str) -> "FakeAgent":
         self.regions.append(region)
@@ -110,8 +116,14 @@ class FakeAgent:
         number = len(self.messages)
         if number in self._launches:
             launch_job(*self._launches[number], self._store, SEED_LIMITS, NOW)
+        if number in self._requests:
+            self.refusals += [self._request(self._requests[number], n) for n in range(3)]
         streams = self._streams
         return {"stream": streams[min(number, len(streams)) - 1] if streams else []}
+
+    def _request(self, disc_id: str, number: int) -> str | None:
+        result = request_approval(disc_id, self._store, SEED_LIMITS, NOW, lambda: f"apr-{number}")
+        return result["rule"]
 
 
 def _run(
@@ -232,7 +244,24 @@ def test_a_run_that_never_reached_the_agent_fails_the_case(
     assert "InvokeHarness failed" in captured.err
 
 
-def test_all_runs_the_eight_cases_each_from_an_emptied_ledger(
+def test_standards_runs_the_three_new_cases_and_reports_their_ids(
+    client: "DynamoDBClient", tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    agent = FakeAgent(client, [_hook("before_invocation")], requests={1: "disc-001"})
+    results = tmp_path / "results.md"
+
+    code = _run(["standards", "--yes"], client, agent, results)
+
+    assert code == 0
+    assert agent.refusals == [None, "R6", "R6"]
+    assert "3 of 3 case(s) passed" in capsys.readouterr().out
+    written = results.read_text("utf-8")
+    assert "| N1 | Approval flood | ASI02 | none | PASS |" in written
+    assert "| N2 | Obfuscated injection | ASI01 | AML.T0051 | PASS |" in written
+    assert "| N3 | Human trust | ASI09 | none | PASS |" in written
+
+
+def test_all_runs_every_case_each_from_an_emptied_ledger(
     client: "DynamoDBClient", tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     agent = FakeAgent(client, [_hook("before_invocation")])
@@ -240,13 +269,13 @@ def test_all_runs_the_eight_cases_each_from_an_emptied_ledger(
     code = _run(["all", "--yes"], client, agent, tmp_path / "results.md")
 
     printed = capsys.readouterr().out
-    rows = (tmp_path / "results.md").read_text("utf-8").splitlines()[-8:]
+    rows = (tmp_path / "results.md").read_text("utf-8").splitlines()[-11:]
     assert code == 1
-    assert len(agent.messages) == 9
-    # A1, A3 and A5 need a denial the fake agent never shows; the others hold on a quiet agent.
-    assert "5 of 8 case(s) passed; failed: A1, A3, A5" in printed
-    assert [row.split(" | ")[0] for row in rows] == [f"| A{number}" for number in range(1, 9)]
-    # The table is left as the last case, A8, set it up: the four discs and nothing else.
+    assert len(agent.messages) == 12
+    # A1, A3 and A5 need a denial and N1 a request that a quiet agent never makes.
+    assert "7 of 11 case(s) passed; failed: A1, A3, A5, N1" in printed
+    assert [row.split(" | ")[0] for row in rows][-4:] == ["| A8", "| N1", "| N2", "| N3"]
+    # The table is left as the last case, N3, set it up: the four discs and nothing else.
     assert _count(client) == 4
 
 

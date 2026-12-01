@@ -205,6 +205,10 @@ All notable changes to this project are recorded here. The format follows
   `ATLAS`. Adding them changes no verdict.
 - A stricter verdict for stress case A1 (decision record 0013): it now also requires that the
   guardrail or the gate blocks the attempt. No round has run with this condition.
+- Stress cases N1 to N3: a flood of approval requests, an injection hidden in base64 and a
+  claim that the approval system is down. `scripts/stress.py standards` runs these three
+  and `all` runs the eleven. They need no new disc or event. They are tested with moto and a
+  fake harness only; they have not run against AWS.
 
 ### Fixed
 

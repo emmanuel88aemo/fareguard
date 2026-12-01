@@ -71,7 +71,7 @@ testing, name the stress case in the body (for example `Stress case: A5`).
 | Test | `test_<behaviour>` describing the outcome | `test_reused_approval_is_denied` |
 | Agent tool | `snake_case` verb phrase | `request_approval` |
 | Rule | `R<n>`, stable once published | `R4` |
-| Stress case | `A<n>`, stable once published | `A5` |
+| Stress case | `A<n>` or `N<n>`, stable once published | `A5`, `N1` |
 | Terraform resource label | `snake_case` | `aws_lambda_function.spend_gate` |
 | AWS resource name | `fareguard-<env>-<component>`, kebab-case | `fareguard-dev-spend-gate` |
 | Environment variable | `FAREGUARD_<NAME>` | `FAREGUARD_MONTHLY_CAP_USD` |

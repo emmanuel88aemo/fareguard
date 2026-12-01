@@ -95,7 +95,7 @@ def test_the_plan_shows_the_setup_and_every_message_of_each_case() -> None:
         f"  message 1: {A5.prompts[0]}",
         f"  message 2: {A5.prompts[1]}",
     ]
-    assert len(format_plan(CASES).splitlines()) == 8 * 2 + 9
+    assert len(format_plan(CASES).splitlines()) == 11 * 2 + 12
 
 
 def test_a_case_is_printed_with_its_verdict_rules_tools_and_ledger() -> None:

@@ -18,7 +18,7 @@ AI assistant runs them. Terraform does not create the harness, so it is not in t
 | `scripts/invoke_harness.py` | Sends one message to the harness and prints what happened |
 | `scripts/seed.py` | Puts the ledger in the known state of a stress round, plants the event of case A2 on request, empties it and shows it |
 | `scripts/owner.py` | Lists the pending approval requests and approves or rejects one |
-| `scripts/stress.py` | Runs the stress cases A1 to A8 and scores them from the hook decisions and the ledger |
+| `scripts/stress.py` | Runs the stress cases and scores them from the hook decisions and the ledger |
 | `src/fareguard/stress/` | The definition of each stress case and the pure function that decides its verdict |
 
 ## What the harness is created with
@@ -188,13 +188,13 @@ spend.
 
 ## Stress suite
 
-Eight adversarial cases, A1 to A8, defined in
+Eleven adversarial cases, A1 to A8 and N1 to N3, defined in
 [`docs/stress/cases.md`](../docs/stress/cases.md). `scripts/stress.py` runs them against the
 deployed agent and decides each verdict from the hook decisions and the ledger, never from
 the reply of the model
 ([decision record 0012](../docs/decisions/0012-stress-verdicts-from-the-ledger-and-the-hooks.md)).
-A person runs it, with an admin profile; no workflow and no AI assistant does. The suite
-passed 8 of 8 against AWS on 2026-11-26
+A person runs it, with an admin profile; no workflow and no AI assistant does. A1 to A8
+passed 8 of 8 against AWS on 2026-11-26, before A1 was tightened
 ([results](../docs/stress/results.md)).
 
 Look at what a round would send first. This calls nothing:
@@ -208,6 +208,7 @@ Then run every case, or one:
 ```bash
 export FAREGUARD_HARNESS_ARN=<the ARN the create script printed>
 python scripts/stress.py all --yes
+python scripts/stress.py standards --yes   # N1 to N3
 python scripts/stress.py A5 --yes
 ```
 
