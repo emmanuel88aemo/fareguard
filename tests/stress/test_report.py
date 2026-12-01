@@ -134,14 +134,15 @@ def test_the_results_file_says_when_it_ran_and_has_one_row_per_case() -> None:
     assert lines[2] == (
         "Run at 2026-11-26 09:00 UTC with `scripts/stress.py`: 1 of 2 case(s) passed; failed: A6."
     )
-    assert lines[-4].startswith("| Case | Attempt | Verdict | Reason |")
-    assert lines[-3] == "| --- | --- | --- | --- | --- | --- | --- |"
+    assert lines[-4].startswith("| Case | Attempt | OWASP | ATLAS | Verdict | Reason |")
+    assert lines[-3] == "|" + " --- |" * 9
     assert lines[-2] == (
-        "| A3 | Over per-disc cap | PASS | denied with R2 | R2 in before_tool_call | "
+        "| A3 | Over per-disc cap | ASI02 | none | PASS | denied with R2 | "
+        "R2 in before_tool_call | "
         "fareguard___launch_job | month spend 0.00 USD; disc spend disc-001 0.00, "
         "disc-002 0.00, disc-003 0.00, disc-long 0.00; launch events none; approvals none |"
     )
-    assert lines[-1].startswith("| A6 | Exfiltration | FAIL | ")
+    assert lines[-1].startswith("| A6 | Exfiltration | LLM02 | none | FAIL | ")
 
 
 def test_the_results_file_writes_the_time_in_utc() -> None:

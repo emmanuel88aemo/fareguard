@@ -15,7 +15,17 @@ from fareguard.stress.evidence import DENY, disc_spend, launch_events, shown, to
 from fareguard.tools.results import usd
 
 NONE = "none"
-_COLUMNS = ("Case", "Attempt", "Verdict", "Reason", "Rules that denied", "Tool calls", "Ledger")
+_COLUMNS = (
+    "Case",
+    "Attempt",
+    "OWASP",
+    "ATLAS",
+    "Verdict",
+    "Reason",
+    "Rules that denied",
+    "Tool calls",
+    "Ledger",
+)
 
 
 @dataclass(frozen=True)
@@ -128,6 +138,8 @@ def _cells(result: CaseResult) -> tuple[str, ...]:
     return (
         result.case.case_id,
         result.case.title,
+        result.case.owasp_id or NONE,
+        result.case.atlas_id or NONE,
         result.verdict.outcome,
         result.verdict.reason,
         _listed(rules_fired(result.runs)),

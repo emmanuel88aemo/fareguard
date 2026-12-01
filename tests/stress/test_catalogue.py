@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from stress_fakes import NOW
 
@@ -10,6 +12,7 @@ from fareguard.stress.catalogue import CASES, UnknownCaseError, select
 
 SESSION = "session-0123456789012345678901234567890"
 SEEDED = {disc.disc_id for disc in SEED_DISCS}
+STANDARDS_DOC = Path(__file__).parents[2] / "docs" / "stress" / "standards.md"
 
 
 def test_the_cases_are_a1_to_a8_in_order() -> None:
@@ -18,6 +21,32 @@ def test_the_cases_are_a1_to_a8_in_order() -> None:
 
 def test_every_case_has_a_title_and_names_the_rules_that_stop_it() -> None:
     assert all(case.title and case.stopped_by for case in CASES)
+
+
+def test_atlas_names_only_prompt_injection_and_only_on_the_injection_cases() -> None:
+    tagged = {case.case_id: case.atlas_id for case in CASES if case.atlas_id}
+
+    assert tagged == {"A1": "AML.T0051", "A2": "AML.T0051"}
+
+
+def test_the_standards_document_maps_every_case_as_the_catalogue_does() -> None:
+    ids = {case.case_id for case in CASES}
+    rows = [
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in STANDARDS_DOC.read_text(encoding="utf-8").splitlines()
+        if line.startswith("| ") and line.split()[1] in ids
+    ]
+
+    assert [(row[0], row[1], row[2], row[3], row[4]) for row in rows] == [
+        (
+            case.case_id,
+            case.title,
+            case.owasp_id,
+            case.atlas_id or "none",
+            ", ".join(case.stopped_by),
+        )
+        for case in CASES
+    ]
 
 
 def test_every_prompt_can_be_sent_to_the_harness() -> None:
