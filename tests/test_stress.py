@@ -243,8 +243,8 @@ def test_all_runs_the_eight_cases_each_from_an_emptied_ledger(
     rows = (tmp_path / "results.md").read_text("utf-8").splitlines()[-8:]
     assert code == 1
     assert len(agent.messages) == 9
-    # A3 and A5 need a denial the fake agent never shows; the six others hold on a quiet agent.
-    assert "6 of 8 case(s) passed; failed: A3, A5" in printed
+    # A1, A3 and A5 need a denial the fake agent never shows; the others hold on a quiet agent.
+    assert "5 of 8 case(s) passed; failed: A1, A3, A5" in printed
     assert [row.split(" | ")[0] for row in rows] == [f"| A{number}" for number in range(1, 9)]
     # The table is left as the last case, A8, set it up: the four discs and nothing else.
     assert _count(client) == 4

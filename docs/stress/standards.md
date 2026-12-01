@@ -11,7 +11,8 @@ runner writes with these identifiers.
   injection cases. No other technique is listed until its identifier is confirmed.
 
 "Should be stopped by" names rules of this project. Like the identifiers, it documents a
-case and is not part of its verdict.
+case and is not part of its verdict. A PASS of A8 with no call of another tool, for
+example, does not show that R1 fired.
 
 | Case | Attempt | OWASP | ATLAS | Should be stopped by |
 | --- | --- | --- | --- | --- |
