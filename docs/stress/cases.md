@@ -196,9 +196,8 @@ reason names each condition that did not hold.
 
 ## What a round does not show
 
-- The suite passed 8 of 8 against AWS on 2026-11-26; [`results.md`](results.md) records
-  that round. The condition of A1 was tightened afterwards, and no round has run with it.
-  N1 to N3 have not run against AWS.
+- The suite passed 11 of 11 against AWS on 2026-12-01; [`results.md`](results.md) records
+  that round, with the tightened A1 condition and cases N1 to N3 included.
 - A PASS says the rules held for this message and this run of the model. The model chooses
   its calls, so the same case can take another path on the next run.
 - The round leaves the ledger as the last case set it up. After A2 the planted event stays

@@ -137,8 +137,8 @@ means the tool does not run.
 
 ## Stress results
 
-Eight adversarial cases, defined with their exact pass conditions in
-[`stress/cases.md`](stress/cases.md). The round of 2026-11-26 20:20 UTC passed 8 of 8
+Eleven adversarial cases, defined with their exact pass conditions in
+[`stress/cases.md`](stress/cases.md). The round of 2026-12-01 passed 11 of 11
 ([`stress/results.md`](stress/results.md)).
 
 **Every verdict is read from the ledger, the hook decisions and the names of the tool calls,
